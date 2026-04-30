@@ -25,14 +25,14 @@ body{
 font-family:'Outfit',sans-serif;
 background:var(--bg);
 color:var(--text);
-min-height:100vh;
-display:flex;
-justify-content:center;
-align-items:flex-start;
 padding:15px;
 }
 
-/* Glass */
+.container{
+max-width:480px;
+margin:auto;
+}
+
 .card{
 background:rgba(30,41,59,0.6);
 backdrop-filter:blur(20px);
@@ -48,12 +48,6 @@ from{opacity:0;transform:translateY(20px);}
 to{opacity:1;transform:translateY(0);}
 }
 
-.container{
-width:100%;
-max-width:480px;
-}
-
-/* Title */
 h1{
 text-align:center;
 margin-bottom:15px;
@@ -62,7 +56,6 @@ background:linear-gradient(135deg,#fff,#22d3ee);
 -webkit-text-fill-color:transparent;
 }
 
-/* Inputs */
 input,select{
 width:100%;
 padding:12px;
@@ -70,11 +63,9 @@ border-radius:10px;
 border:none;
 background:#0f172a;
 color:white;
-margin-top:8px;
-margin-bottom:12px;
+margin:8px 0;
 }
 
-/* Buttons */
 button{
 width:100%;
 padding:12px;
@@ -91,7 +82,6 @@ transform:translateY(-2px);
 box-shadow:0 10px 20px rgba(99,102,241,.3);
 }
 
-/* Summary */
 .summary{
 display:flex;
 gap:10px;
@@ -105,7 +95,6 @@ border-radius:12px;
 background:#0f172a;
 }
 
-/* List */
 .item{
 display:flex;
 justify-content:space-between;
@@ -114,6 +103,7 @@ margin-top:8px;
 background:#0f172a;
 border-radius:12px;
 animation:slideIn .3s ease;
+transition:0.3s;
 }
 
 @keyframes slideIn{
@@ -132,11 +122,15 @@ to{opacity:1;transform:translateX(0);}
 display:flex;
 justify-content:space-between;
 align-items:center;
-margin-bottom:10px;
 }
 
 .logout{
 background:#ef4444;
+}
+
+.fade-out{
+opacity:0;
+transform:translateX(-20px);
 }
 </style>
 </head>
@@ -171,8 +165,8 @@ background:#ef4444;
 
 <div class="card">
 <form id="form">
-<input id="person" placeholder="Person name">
-<input id="amount" type="number" placeholder="Amount">
+<input id="person" placeholder="Person name" required>
+<input id="amount" type="number" placeholder="Amount" required>
 
 <select id="type">
 <option value="given">You Gave 💸</option>
@@ -180,7 +174,7 @@ background:#ef4444;
 </select>
 
 <input id="note" placeholder="Note">
-<input id="date" type="date">
+<input id="date" type="date" required>
 
 <button>Add Record</button>
 </form>
@@ -195,6 +189,11 @@ background:#ef4444;
 </div>
 
 <script>
+
+// SET TODAY DATE
+document.addEventListener("DOMContentLoaded",()=>{
+document.getElementById("date").valueAsDate = new Date();
+});
 
 // HASH (demo only)
 async function hash(t){
@@ -261,7 +260,7 @@ div.innerHTML=`
 <span class="${d.type==='given'?'green':'red'}">
 ${d.type==='given'?'+':'-'}₹${d.amount}
 </span>
-<button onclick="del('${d.id}')">❌</button>
+<button type="button" onclick="del('${d.id}', this)">❌</button>
 </div>
 `;
 
@@ -273,9 +272,17 @@ taken.innerText=t;
 bal.innerText=g-t;
 }
 
-function del(id){
-data=data.filter(x=>x.id!==id);
-save(); render();
+// DELETE FIXED
+function del(id, btn){
+let item = btn.closest(".item");
+
+item.classList.add("fade-out");
+
+setTimeout(()=>{
+data = data.filter(x => x.id !== id);
+save();
+render();
+},300);
 }
 
 // ADD
@@ -283,16 +290,18 @@ form.addEventListener("submit",e=>{
 e.preventDefault();
 
 data.push({
-id:Date.now(),
-person:person.value,
-amount:Number(amount.value),
-type:type.value,
-note:note.value,
-date:date.value
+id: Date.now().toString(), // FIXED
+person: person.value,
+amount: Number(amount.value),
+type: type.value,
+note: note.value,
+date: date.value
 });
 
-save(); render();
+save();
+render();
 form.reset();
+document.getElementById("date").valueAsDate = new Date();
 });
 
 // START
@@ -300,7 +309,8 @@ function start(){
 auth.classList.add("hidden");
 app.classList.remove("hidden");
 user.innerText=localStorage.getItem("user");
-load(); render();
+load();
+render();
 }
 
 if(localStorage.getItem("user")) start();
